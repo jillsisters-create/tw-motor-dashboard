@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣馬達市場儀表板</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{
+  --bg:#f6f5f2; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#8a8984; --line:#e6e5e0; --track:#efeee9;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a;
+  --r1:#104281; --r2:#1c5cab; --r3:#2a78d6; --r4:#5598e7; --r5:#86b6ef; --rt1:#fff; --rt2:#fff; --rt3:#fff; --rt4:#0b0b0b; --rt5:#0b0b0b;
+  --hatch:rgba(255,255,255,.55);
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121211; --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#8f8e86; --line:#2e2e2b; --track:#262624;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+    --r1:#cde2fb; --r2:#9ec5f4; --r3:#6da7ec; --r4:#3987e5; --r5:#184f95; --rt1:#0b0b0b; --rt2:#0b0b0b; --rt3:#0b0b0b; --rt4:#fff; --rt5:#fff;
+    --hatch:rgba(0,0,0,.4); --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121211; --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#8f8e86; --line:#2e2e2b; --track:#262624;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+  --r1:#cde2fb; --r2:#9ec5f4; --r3:#6da7ec; --r4:#3987e5; --r5:#184f95; --rt1:#0b0b0b; --rt2:#0b0b0b; --rt3:#0b0b0b; --rt4:#fff; --rt5:#fff;
+  --hatch:rgba(0,0,0,.4); --shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+h1{font-size:24px;margin:0;letter-spacing:.01em}
+.sub{color:var(--ink2);margin-top:4px}
+.tools{display:flex;gap:8px;align-items:center}
+button.tg{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:8px;padding:6px 10px;cursor:pointer}
+button.tg[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+.kpi .lab{color:var(--ink2);font-size:13px}
+.kpi .num{font-size:30px;font-weight:700;margin:6px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .note{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;box-shadow:var(--shadow);min-width:0}
+.card.full{grid-column:1/-1}
+.card h2{font-size:15px;margin:0}
+.card .take{color:var(--ink2);font-size:13px;margin:4px 0 12px}
+.card .src{color:var(--muted);font-size:11.5px;margin-top:10px}
+.head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:12px;border:0;background:transparent;color:var(--ink2);padding:4px 10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--track);color:var(--ink);font-weight:600}
+/* horizontal bars */
+.hb{display:grid;grid-template-columns:minmax(90px,max-content) 1fr;gap:6px 10px;align-items:center}
+.hb .l{font-size:13px;color:var(--ink);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.hb .t{position:relative;height:20px;display:flex;align-items:center;gap:6px;cursor:default}
+.hb .b{height:16px;border-radius:0 4px 4px 0;min-width:2px;transition:width .35s ease}
+.hb .v{font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hatch{background-image:repeating-linear-gradient(135deg,var(--hatch) 0 3px,transparent 3px 7px)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2);margin:-4px 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+/* vertical stacked */
+.vb{display:flex;align-items:flex-end;gap:14px;height:220px;padding:20px 4px 0;border-bottom:1px solid var(--line)}
+.vb .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;position:relative;cursor:default}
+.vb .seg2{width:100%;transition:height .35s ease}
+.vb .seg2+.seg2{border-bottom:2px solid var(--surface)}
+.vb .col .tot{position:absolute;left:0;right:0;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.vb .top{border-radius:4px 4px 0 0}
+.xl{display:flex;gap:14px;padding:6px 4px 0}
+.xl span{flex:1;text-align:center;font-size:12px;color:var(--ink2)}
+/* matrix */
+.mx{display:grid;gap:3px;font-size:12.5px;min-width:520px}
+.mx .h{color:var(--ink2);text-align:center;font-size:12px;padding-bottom:4px}
+.mx .rl{text-align:right;padding-right:8px;white-space:nowrap;align-self:center}
+.mx .c{height:30px;border-radius:5px;background:var(--track);display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;cursor:default}
+.mx .cnt{color:var(--ink2);align-self:center;padding-left:8px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink2);font-weight:600;font-size:12px}
+.pill{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink2)}
+#tip{position:fixed;pointer-events:none;z-index:9;background:var(--ink);color:var(--surface);font-size:12px;line-height:1.45;padding:7px 9px;border-radius:7px;max-width:280px;opacity:0;transition:opacity .1s}
+.foot{color:var(--muted);font-size:12px;margin-top:18px}
+@media (max-width:900px){.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}
+@media (max-width:520px){.kpi .num{font-size:24px}.hb .l{max-width:110px}.vb{gap:6px}.xl{gap:6px}.mx{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>台灣馬達市場儀表板</h1>
+      <div class="sub" id="subline"></div>
+    </div>
+    <div class="tools">
+      <button class="tg" id="themeBtn" type="button">深色／淺色</button>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid">
+    <div class="card">
+      <div class="head"><h2>台灣境內馬達生產：2021–2026E</h2>
+        <div class="seg" id="trendSeg"><button aria-pressed="true" data-k="usd">金額</button><button aria-pressed="false" data-k="units">台數</button></div></div>
+      <div class="take" id="trendTake"></div>
+      <div class="legend"><span><i style="background:var(--s1)"></i>電動機</span><span><i style="background:var(--s2)"></i>微型電動機</span><span><i class="hatch" style="background-color:var(--muted)"></i>2026E 推估</span></div>
+      <div class="vb" id="trend"></div><div class="xl" id="trendX"></div>
+      <div class="src">來源：經濟部統計處工業產銷存動態調查；2026E＝1–8 月 ÷ 2025 季節性係數；央行年平均匯率。</div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h2>應用：伺服、空調、家電各占多少（2026E）</h2>
+        <div class="seg" id="appSeg"><button aria-pressed="true" data-k="usd">金額</button><button aria-pressed="false" data-k="units">台數</button></div></div>
+      <div class="take" id="appTake"></div>
+      <div class="hb" id="apps"></div>
+      <div class="src">來源：Marco 架構版 ③-2（下游產量 × 每台馬達數）。電動機各應用用同一平均單價，伺服金額可能低估。</div>
+    </div>
+
+    <div class="card">
+      <h2>英飛凌晶片機會（2026，US$M）</h2>
+      <div class="take" id="oppTake"></div>
+      <div class="legend"><span><i style="background:var(--s1)"></i>台灣境內生產的馬達（Marco 版）</span><span><i class="hatch" style="background-color:var(--s2)"></i>台廠全球供應（全球推台灣版）</span></div>
+      <div class="hb" id="opp"></div>
+      <div class="src">台數 × 每顆晶片金額（假設，待 PM／FAE 確認）。兩種範圍不同，但不重複，可相加。</div>
+    </div>
+
+    <div class="card">
+      <h2>工廠直接外銷賣到哪（2026E，US$M）</h2>
+      <div class="take" id="expTake"></div>
+      <div class="hb" id="exp"></div>
+      <div class="src">統計處直接外銷值 × WITS／UN Comtrade 2024 國別比例（HS 8501）。</div>
+    </div>
+
+    <div class="card full">
+      <h2>各應用 Top 5 廠商</h2>
+      <div class="take">顏色越深名次越前；斜線＝判斷排名（公司未揭露馬達營收）。滑過格子看細節。</div>
+      <div class="legend" id="mxLegend"></div>
+      <div style="overflow-x:auto"><div class="mx" id="matrix"></div></div>
+      <div class="src">來源：Marco 架構版 ⑤-2（年報、法說會、新聞）。工業馬達第 5 名待補。</div>
+    </div>
+
+    <div class="card">
+      <h2>誰生產 532 萬台電動機（推估）</h2>
+      <div class="take" id="coTake"></div>
+      <div class="legend"><span><i style="background:var(--s1)"></i>占產值</span><span><i style="background:var(--s2)"></i>占台數</span></div>
+      <div class="hb" id="cos"></div>
+      <div class="src">各家馬達相關營收 × 純馬達比例 × 台灣生產比例（假設）；差額歸其他中小廠。</div>
+    </div>
+
+    <div class="card">
+      <h2>品類：2026E 境內生產值（US$M）</h2>
+      <div class="take" id="catTake"></div>
+      <div class="hb" id="cats"></div>
+      <div class="src">微型＝統計處直接數字；其餘依海關 HS 8501 品類比例拆分。</div>
+    </div>
+
+    <div class="card">
+      <h2>台灣電動機出口占全球（2024）</h2>
+      <div class="take" id="shareTake"></div>
+      <div class="hb" id="share"></div>
+      <div class="src">World Bank WITS／UN Comtrade 2024；全球＝所有申報國加總。</div>
+    </div>
+
+    <div class="card">
+      <h2>從全球推到台灣（2026，US$M）</h2>
+      <div class="take" id="funnelTake"></div>
+      <div class="hb" id="funnel"></div>
+      <div class="src">伺服器風扇＋人形機器人關節。「裝在台灣組裝的伺服器裡」是另一種切法（斜線），不在主鏈上。</div>
+    </div>
+
+    <div class="card full">
+      <h2>資料來源與更新</h2>
+      <div class="take">先做第一版，之後每年更新一次即可。外部研究機構的數字取得後，填進 update_data.py 的 external 區塊。</div>
+      <table id="srcTable"></table>
+      <h2 style="margin-top:18px">外部研究機構（待取得）</h2>
+      <table id="extTable"></table>
+    </div>
+  </section>
+  <div class="foot" id="foot"></div>
+</div>
+<div id="tip" role="tooltip"></div>
+<script src="data.js"></script>
+<script>
+(function(){
+const D = window.DASH;
+if(!D){document.body.innerHTML='<p style="padding:24px">找不到 data.js，請先執行 update_data.py。</p>';return;}
+const $ = id => document.getElementById(id);
+const M = x => x/1e6;
+const fM = (x,d=1) => 'US$'+M(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+'M';
+const fWan = x => Math.round(x/1e4).toLocaleString('en-US')+' 萬台';
+const pct = (x,d=0) => (x*100).toFixed(d)+'%';
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* theme */
+const root=document.documentElement;
+try{const t=localStorage.getItem('dash-theme'); if(t) root.dataset.theme=t;}catch(e){}
+$('themeBtn').onclick=()=>{const dark = root.dataset.theme ? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark?'light':'dark'; try{localStorage.setItem('dash-theme',root.dataset.theme)}catch(e){} };
+
+/* tooltip */
+const tip=$('tip');
+document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]'); if(!t){tip.style.opacity=0;return;}
+  tip.innerHTML=t.dataset.tip; tip.style.opacity=1;
+  const w=tip.offsetWidth,h=tip.offsetHeight; let x=e.clientX+14,y=e.clientY+14;
+  if(x+w>innerWidth-8)x=e.clientX-w-14; if(y+h>innerHeight-8)y=e.clientY-h-14; tip.style.left=x+'px'; tip.style.top=y+'px';});
+
+/* horizontal bars */
+function hbars(el, items, fmt, max){
+  max = max || Math.max(...items.map(i=>i.value))*1.08;
+  el.innerHTML = items.map(i=>`<div class="l" title="${i.label}">${i.label}</div>
+    <div class="t" data-tip="${(i.tip||(i.label+'：'+fmt(i.value))).replace(/"/g,'&quot;')}">
+      <div class="b ${i.hatch?'hatch':''}" style="width:${Math.max(0,i.value/max*88)}%;background-color:${i.color||'var(--s1)'}"></div>
+      <span class="v">${fmt(i.value)}</span></div>`).join('');
+}
+
+/* header + KPIs */
+const T=D.trend, last=T.years.length-1;
+const domUsd=T.motor_usd[last]+T.micro_usd[last], domUnits=T.motor_units[last]+T.micro_units[last];
+const growth=T.motor_h1_2026/T.motor_h1_2025-1;
+const oppAll=D.opp_dom_total+D.glob.opp_total;
+$('subline').textContent=`英飛凌台灣｜2026E｜資料版本 ${D.version}｜統計處資料至 ${D.data_through||''}｜最近更新 ${D.updated}｜金額為美元（2026 匯率 ${D.fx_2026}）`;
+const kpis=[
+  ['台灣境內馬達生產值 2026E', fM(domUsd,0), `電動機 ${fM(T.motor_usd[last],0)}＋微型 ${fM(T.micro_usd[last],0)}；共 ${fWan(domUnits)}`],
+  ['電動機台數 2026E', fWan(T.motor_units[last]), `1–8 月比去年同期 ${growth>=0?'+':''}${pct(growth,1)}；平均 US$${(T.motor_usd[last]/T.motor_units[last]).toFixed(0)}／台`],
+  ['台灣廠商全球生產（含海外）', fM(D.glob_range.mid,0), `區間 ${fM(D.glob_range.low,0)}–${fM(D.glob_range.high,0)}；海外生產比 ${pct(D.glob_range.ratio,1)}`],
+  ['英飛凌晶片機會 2026', fM(oppAll,0), `境內馬達 ${fM(D.opp_dom_total,1)}＋台廠伺服器風扇／關節 ${fM(D.glob.opp_total,1)}`],
+];
+$('kpis').innerHTML=kpis.map(k=>`<div class="kpi"><div class="lab">${k[0]}</div><div class="num">${k[1]}</div><div class="note">${k[2]}</div></div>`).join('');
+
+/* trend */
+function drawTrend(k){
+  const a=k==='usd'?T.motor_usd:T.motor_units, b=k==='usd'?T.micro_usd:T.micro_units;
+  const tot=a.map((x,i)=>x+b[i]), mx=Math.max(...tot)*1.12;
+  const f = k==='usd'? (x=>fM(x,0)) : fWan;
+  $('trend').innerHTML=T.years.map((y,i)=>{const est=i===last;
+    const tipTxt=`<b>${y}</b><br>電動機 ${f(a[i])}<br>微型電動機 ${f(b[i])}<br>合計 ${f(tot[i])}${est?'<br>（推估）':''}`;
+    return `<div class="col" data-tip="${tipTxt}">
+      <span class="tot" style="bottom:${tot[i]/mx*100}%">${k==='usd'?Math.round(M(tot[i])):Math.round(tot[i]/1e4).toLocaleString()}</span>
+      <div class="seg2 top ${est?'hatch':''}" style="height:${b[i]/mx*100}%;background-color:var(--s2)"></div>
+      <div class="seg2 ${est?'hatch':''}" style="height:${a[i]/mx*100}%;background-color:var(--s1)"></div></div>`;}).join('');
+  $('trendX').innerHTML=T.years.map(y=>`<span>${y}</span>`).join('');
+  $('trendTake').textContent = k==='usd'
+    ? `合計從 2021 年 ${fM(tot[0],0)} 降到 2025 年 ${fM(tot[4],0)}，2026E 回升到 ${fM(tot[last],0)}。單位：US$M。`
+    : `台數以微型電動機為主（2026E ${fWan(b[last])}），電動機約 ${fWan(a[last])}。單位：萬台。`;
+}
+segment('trendSeg',drawTrend); drawTrend('usd');
+
+/* apps */
+function drawApps(k){
+  const items=D.apps.map(a=>({label:a.name,value:k==='usd'?a.usd:a.units,
+    tip:`<b>${a.name}</b><br>${fWan(a.units)}｜${fM(a.usd)}<br>每台平均 US$${(a.usd/a.units).toFixed(1)}`})).sort((x,y)=>y.value-x.value);
+  hbars($('apps'),items,k==='usd'?(x=>fM(x)):fWan);
+  const tu=D.apps.reduce((s,a)=>s+a.units,0), tv=D.apps.reduce((s,a)=>s+a.usd,0);
+  const ex=D.apps.find(a=>a.name.startsWith('直接外銷')), ind=D.apps.find(a=>a.name.startsWith('工業'));
+  $('appTake').textContent=`直接外銷占台數 ${pct(ex.units/tu)}、金額只有 ${pct(ex.usd/tv)}；工業泵浦／風機台數 ${pct(ind.units/tu)}，卻占金額 ${pct(ind.usd/tv)}。`;
+}
+segment('appSeg',drawApps); drawApps('usd');
+
+function segment(id,fn){ $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  $(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); fn(b.dataset.k);}); }
+
+/* opportunity */
+const opp=[...D.opp_dom.map(o=>({label:o.name,value:o.usd,color:'var(--s1)',
+   tip:`<b>${o.name}</b>（台灣境內）<br>${fWan(o.units)} × US$${o.per_unit} ＝ ${fM(o.usd)}`})),
+  {label:'伺服器風扇',value:D.glob.opp_fan,color:'var(--s2)',hatch:true,tip:`<b>伺服器風扇</b>（台廠全球供應）<br>${fM(D.glob.opp_fan)}`},
+  {label:'人形機器人關節',value:D.glob.opp_joint,color:'var(--s2)',hatch:true,tip:`<b>人形機器人關節</b>（台廠全球供應）<br>${fM(D.glob.opp_joint)}；2030 年可望放大`}
+].sort((a,b)=>b.value-a.value);
+hbars($('opp'),opp,x=>M(x).toFixed(1));
+const topDom=[...D.opp_dom].sort((a,b)=>b.usd-a.usd)[0];
+$('oppTake').textContent=`合計約 ${fM(oppAll,0)}。最大是台廠伺服器風扇（${fM(D.glob.opp_fan,0)}）；境內馬達中以${topDom.name}最大（${fM(topDom.usd)}），台數少但每顆晶片 US$${topDom.per_unit}。`;
+
+/* export */
+const ex=D.export;
+hbars($('exp'),[...ex.top.map(c=>({label:c.name,value:c.usd,tip:`<b>${c.name}</b><br>${fM(c.usd)}（${pct(c.share,1)}）`})),
+  {label:'其他國家',value:ex.other,color:'var(--muted)'}],x=>M(x).toFixed(1));
+const top5s=ex.top.slice(0,5).reduce((s,c)=>s+c.share,0);
+$('expTake').textContent=`直接外銷合計 ${fM(ex.total,0)}。${ex.top[0].name}占 ${pct(ex.top[0].share)}；前 5 大合計 ${pct(top5s)}。`;
+
+/* matrix */
+const apps5=D.top5_apps, cnt={}, firsts={};
+apps5.forEach(a=>D.top5[a].forEach(r=>{cnt[r.co]=(cnt[r.co]||0)+1; if(r.rank===1)firsts[r.co]=(firsts[r.co]||0)+1;}));
+const cosM=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||(firsts[b]||0)-(firsts[a]||0));
+const mx=$('matrix'); mx.style.gridTemplateColumns=`max-content repeat(${apps5.length},minmax(44px,1fr)) max-content`;
+let h='<div></div>'+apps5.map(a=>`<div class="h">${a}</div>`).join('')+'<div></div>';
+cosM.forEach(c=>{
+  h+=`<div class="rl" style="font-weight:${cnt[c]>=3?700:400}">${c}</div>`;
+  apps5.forEach(a=>{const r=D.top5[a].find(x=>x.co===c);
+    if(!r){h+='<div class="c"></div>';return;}
+    const light=r.rank>=4;
+    h+=`<div class="c ${r.judged?'hatch':''}" style="background-color:var(--r${r.rank});color:var(--rt${r.rank})"
+      data-tip="<b>${c}｜${a}</b><br>第 ${r.rank} 名${r.judged?'（判斷排名）':'（有數字或估算支撐）'}">#${r.rank}</div>`;});
+  h+=`<div class="cnt">${cnt[c]} 項${firsts[c]?`・第 1 名 ${firsts[c]} 次`:''}</div>`;
+});
+mx.innerHTML=h;
+$('mxLegend').innerHTML=[1,2,3,4,5].map(k=>`<span><i style="background:var(--r${k})"></i>#${k}</span>`).join('')+
+  `<span><i class="hatch" style="background-color:var(--r3)"></i>判斷排名</span>`;
+
+/* companies */
+const coItems=[]; D.companies.forEach(c=>{const other=c.name.startsWith('其他');
+  coItems.push({label:c.name,value:c.usd_share,color:other?'var(--muted)':'var(--s1)',tip:`<b>${c.name}</b><br>產值 ${fM(c.usd)}（${pct(c.usd_share,1)}）<br>台數 ${fWan(c.units)}（${pct(c.unit_share,1)}）`});
+  coItems.push({label:'',value:c.unit_share,color:other?'var(--muted)':'var(--s2)',hatch:other,tip:`<b>${c.name}</b><br>占台數 ${pct(c.unit_share,1)}`});});
+hbars($('cos'),coItems,x=>pct(x),1);
+const oth=D.companies.find(c=>c.name.startsWith('其他'));
+$('coTake').textContent=`產值集中在東元、大同、台達；但 ${pct(oth.unit_share)} 的台數來自其他中小廠（多為小型、低單價馬達）。`;
+
+/* categories */
+hbars($('cats'),[...D.cats].sort((a,b)=>b.usd-a.usd).map(c=>({label:c.name,value:c.usd,color:c.name.startsWith('微型')?'var(--s2)':'var(--s1)'})),x=>M(x).toFixed(1));
+const cs=[...D.cats].sort((a,b)=>b.usd-a.usd);
+$('catTake').textContent=`金額最大的是「${cs[0].name}」與「${cs[1].name}」；微型電動機量多但只有 ${fM(D.cats.find(c=>c.name.startsWith('微型')).usd,0)}。`;
+
+/* tw share */
+hbars($('share'),D.tw_share.map(s=>({label:s.name,value:s.share,tip:`<b>${s.name}</b><br>台灣 ${fM(s.tw)} ÷ 全球 ${fM(s.world,0)}<br>${s.rank}`})),x=>pct(x,2),0.02);
+$('shareTake').textContent=`7 個主要 HS 碼合計只占全球 ${pct(D.tw_share_total,1)}，各碼排名第 13–20；不能用「全球 × 固定比例」直接推台灣。`;
+
+/* funnel */
+const g=D.glob;
+hbars($('funnel'),[
+  {label:'全球需求',value:g.fan_world_usd+g.joint_world_usd},
+  {label:'裝在台灣組裝的伺服器裡',value:g.fan_tw_assembled_usd,color:'var(--s1)',hatch:true},
+  {label:'台灣廠商供應',value:g.fan_tw_supplier_usd+g.joint_tw_supplier_usd},
+  {label:'其中台灣境內生產',value:g.tw_domestic_usd},
+  {label:'英飛凌晶片機會',value:g.opp_total,color:'var(--s2)'}],x=>Math.round(M(x)).toLocaleString());
+$('funnelTake').textContent=`全球 ${fM(g.fan_world_usd+g.joint_world_usd,0)} 的需求，台灣廠商供應 ${fM(g.fan_tw_supplier_usd+g.joint_tw_supplier_usd,0)}，但在台灣境內生產只有 ${fM(g.tw_domestic_usd,0)}。`;
+
+/* sources */
+$('srcTable').innerHTML='<tr><th>指標</th><th>來源</th><th>更新頻率</th></tr>'+D.sources.map(s=>`<tr><td>${s.metric}</td><td>${s.source}</td><td>${s.cadence}</td></tr>`).join('');
+$('extTable').innerHTML='<tr><th>機構</th><th>可提供的數字</th><th>狀態</th><th>數字</th></tr>'+D.external.map(s=>`<tr><td>${s.org}</td><td>${s.topic}</td><td><span class="pill">${s.status}</span></td><td>${s.value??'—'}</td></tr>`).join('');
+$('foot').textContent=`更新方式：模型（資料資料夾內兩本 Excel）改好後，執行 update_data.py，再重新整理這個頁面。藍字假設與推估方式見原 Excel。`;
+})();
+</script>
+</body>
+</html>
